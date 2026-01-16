@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通学遅延情報</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+
+    /* メインセクション（OsakaMetro）のスタイル */
+    .main-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.8s ease-out;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 40px;
+      --accent-color: #e74c3c;
+    }
+
+    .main-section:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .main-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent-color);
+      transition: height 0.3s ease;
+    }
+
+    .main-section:hover::before {
+      height: 6px;
+    }
+
+    /* サブセクションのグリッド */
+    .sub-sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .sub-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.8s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sub-section:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .sub-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent-color);
+      transition: height 0.3s ease;
+    }
+
+    .sub-section:hover::before {
+      height: 6px;
+    }
+
+    .sub-section:nth-child(1) {
+      --accent-color: #3498db;
+    }
+
+    .sub-section:nth-child(2) {
+      --accent-color: #f39c12;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .section-icon {
+      font-size: 2rem;
+      margin-right: 15px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--accent-color);
+      color: white;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .section h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #2c3e50;
+      flex: 1;
+    }
+
+    .section-content {
+      min-height: auto;
+      background: rgba(248, 249, 250, 0.95);
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      text-align: left;
+      color: #2c3e50;
+    }
+
+    .section-content:empty::before {
+      content: "情報を読み込み中...";
+      color: #6c757d;
+      font-style: italic;
+      display: block;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* 路線情報のスタイリング */
+    .section-content strong {
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
+    .section-content a {
+      color: var(--accent-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .section-content a:hover {
+      text-decoration: underline;
+      opacity: 0.8;
+    }
+
+    .delay-item {
+      margin-bottom: 15px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 8px;
+      border-left: 4px solid var(--accent-color);
+      transition: all 0.2s ease;
+      color: #2c3e50;
+    }
+
+    .delay-item:hover {
+      background: rgba(255, 255, 255, 1);
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .delay-item:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 遅延状況のアイコン */
+    .status-normal { color: #27ae60; }
+    .status-delay { color: #e74c3c; }
+    .status-warning { color: #f39c12; }
+
+    .status-indicator {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.3);
+      animation: pulse 2s infinite;
+    }
+
+    .footer {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+      animation: fadeIn 1s ease-out 0.5s both;
+    }
+
+    .refresh-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .refresh-btn:hover {
+      transform: scale(1.1) rotate(180deg);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    /* アニメーション */
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+      }
+    }
+
+    /* レスポンシブデザイン */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .sub-sections-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .main-section, .sub-section {
+        padding: 20px;
+      }
+
+      .refresh-btn {
+        bottom: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+      }
+    }
+
+    /* ダークモード対応 */
+    @media (prefers-color-scheme: dark) {
+      .main-section, .sub-section {
+        background: rgba(45, 55, 72, 0.95);
+        color: #e2e8f0;
+      }
+
+      .section h2 {
+        color: #f7fafc;
+      }
+
+      .section-content {
+        background: rgba(26, 32, 44, 0.95);
+        color: #e2e8f0;
+      }
+
+      .delay-item {
+        background: rgba(45, 55, 72, 0.95);
+        color: #e2e8f0;
+      }
+
+      .delay-item:hover {
+        background: rgba(45, 55, 72, 1);
+      }
+
+      .section-content strong {
+        color: #f7fafc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚃 通学遅延情報</h1>
+      <p>リアルタイム運行状況をお知らせします</p>
+    </div>
+
+    <!-- メインセクション（OsakaMetro） -->
+    <div class="main-section section">
+      <div class="status-indicator"></div>
+      <div class="section-header">
+        <div class="section-icon">🟥</div>
+        <h2>OsakaMetro</h2>
+      </div>
+      <div class="section-content">
+        {{ result|safe }}
+      </div>
+    </div>
+
+    <!-- サブセクション（JR西日本と南海高野線） -->
+    <div class="sub-sections-grid">
+      <div class="sub-section section">
+        <div class="status-indicator"></div>
+        <div class="section-header">
+          <div class="section-icon">🟦</div>
+          <h2>JR西日本</h2>
+        </div>
+        <div class="section-content">
+          {{ result2|safe }}
+        </div>
+      </div>
+
+      <div class="sub-section section">
+        <div class="status-indicator"></div>
+        <div class="section-header">
+          <div class="section-icon">🟨</div>
+          <h2>南海高野線</h2>
+        </div>
+        <div class="section-content">
+          {{ result3|safe }}
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>最終更新: <span id="lastUpdate"></span></p>
+    </div>
+  </div>
+
+  <button class="refresh-btn" onclick="refreshData()" title="情報を更新">
+    🔄
+  </button>
+
+  <script>
+    // 現在時刻を表示
+    function updateTime() {
+      const now = new Date();
+      const timeString = now.toLocaleString('ja-JP');
+      const lastUpdateElement = document.getElementById('lastUpdate');
+      if (lastUpdateElement) {
+        lastUpdateElement.textContent = timeString;
+      }
+    }
+
+    // データ更新（実際の実装では適切なエンドポイントを呼び出す）
+    function refreshData() {
+      const btn = document.querySelector('.refresh-btn');
+      btn.style.transform = 'scale(0.9) rotate(360deg)';
+      
+      setTimeout(() => {
+        btn.style.transform = 'scale(1) rotate(0deg)';
+        updateTime();
+        // ここで実際のデータ更新処理を行う
+        location.reload();
+      }, 500);
+    }
+
+    // セクション内容の整形
+    function formatSectionContent() {
+      document.querySelectorAll('.section-content').forEach(content => {
+        const html = content.innerHTML;
+        if (html && html.trim() !== '') {
+          // HTMLを個別の遅延情報項目に分割
+          const items = html.split('<br><br>').filter(item => item.trim() !== '');
+          if (items.length > 1) {
+            const formattedItems = items.map(item => 
+              `<div class="delay-item">${item.replace(/<br>/g, '<br>')}</div>`
+            ).join('');
+            content.innerHTML = formattedItems;
+          }
+        }
+      });
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // セクション内容の整形
+      formatSectionContent();
+      
+      // セクションのアニメーション遅延を設定
+      const sections = document.querySelectorAll('.section');
+      sections.forEach((section, index) => {
+        section.style.animationDelay = `${index * 0.2}s`;
+      });
+      
+      updateTime();
+      
+      // 30秒ごとに時刻を更新
+      setInterval(updateTime, 30000);
+    });
+
+    // ホバー効果の強化
+    document.querySelectorAll('.section').forEach(section => {
+      section.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-8px) scale(1.02)';
+      });
+      
+      section.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0) scale(1)';
+      });
+    });
+  </script>
+</body>
+</html>
